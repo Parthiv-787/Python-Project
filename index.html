@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="badge">◈ Deception Sandbox Technology</div>
+    <h1>See How the Web<br><span class="gradient-text">Tries to Trick You</span></h1>
+    <p class="hero-subtitle">
+      The only safety auditor that doesn't just check URLs — it <strong>interacts</strong> with them,
+      discovers hidden traps, and maps the attack flow in real-time.
+    </p>
+
+    <div class="scan-container" id="scan-section">
+      <div class="scan-box">
+        <div class="input-wrapper">
+          <span class="input-icon">🔗</span>
+          <input type="text" id="urlInput" placeholder="Enter a URL to audit, e.g. https://example.com"
+                 onkeydown="if(event.key==='Enter') startScan()" autocomplete="off">
+        </div>
+        <button id="scanBtn" onclick="startScan()">
+          <span class="btn-text">INITIATE AUDIT</span>
+          <span class="btn-icon">→</span>
+        </button>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="progress-steps" id="progressSteps" style="display:none;">
+        <div class="step" data-step="1">
+          <div class="step-circle">1</div>
+          <span>Rule Analysis</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2">
+          <div class="step-circle">2</div>
+          <span>Deception Sandbox</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3">
+          <div class="step-circle">3</div>
+          <span>Dark Pattern Radar</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="4">
+          <div class="step-circle">4</div>
+          <span>Composite Report</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Results Section -->
+<section class="results-section" id="results-section" style="display:none;">
+  <div class="container">
+
+    <!-- Composite Score Card -->
+    <div class="score-card">
+      <div class="score-header">
+        <h2>Composite Safety Score</h2>
+        <span class="score-badge" id="overallBadge">SAFE</span>
+      </div>
+      <div class="score-display">
+        <div class="gauge-container">
+          <svg class="gauge" viewBox="0 0 200 120">
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#10b981"/>
+                <stop offset="50%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#ef4444"/>
+              </linearGradient>
+            </defs>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1e293b" stroke-width="20" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradient)" stroke-width="20" stroke-linecap="round"
+                  stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 1.5s ease;"/>
+            <text id="gaugeValue" x="100" y="95" text-anchor="middle" font-size="36" font-weight="800" fill="#f8fafc">0</text>
+            <text x="100" y="115" text-anchor="middle" font-size="12" fill="#94a3b8">/ 100 Risk</text>
+          </svg>
+        </div>
+        <div class="score-breakdown">
+          <div class="breakdown-item">
+            <span class="breakdown-label">Rule-Based</span>
+            <div class="breakdown-bar"><div id="barRule" class="breakdown-fill" style="width:0%"></div></div>
+            <span class="breakdown-value" id="valRule">0</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Trap Density</span>
+            <div class="breakdown-bar"><div id="barTrap" class="breakdown-fill" style="width:0%"></div></div>
+            <span class="breakdown-value" id="valTrap">0</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Dark Patterns</span>
+            <div class="breakdown-bar"><div id="barDark" class="breakdown-fill" style="width:0%"></div></div>
+            <span class="breakdown-value" id="valDark">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three Column Analysis Grid -->
+    <div class="analysis-grid">
+
+      <!-- Rule-Based Analysis -->
+      <div class="analysis-card">
+        <div class="card-header">
+          <span class="card-icon">🛡️</span>
+          <h3>Rule-Based Analysis</h3>
+        </div>
+        <div class="card-body" id="ruleBody">
+          <div class="mini-score">
+            <span class="mini-value" id="ruleScore">0</span>
+            <span class="mini-label">/100</span>
+          </div>
+          <ul class="reasons-list" id="reasonsList"></ul>
+        </div>
+      </div>
+
+      <!-- Deception Sandbox -->
+      <div class="analysis-card sandbox-card">
+        <div class="card-header">
+          <span class="card-icon">🧪</span>
+          <h3>Deception Sandbox</h3>
+          <span class="unique-badge">UNIQUE</span>
+        </div>
+        <div class="card-body" id="sandboxBody">
+          <div class="sandbox-stats">
+            <div class="stat">
+              <span class="stat-value" id="trapDensity">0%</span>
+              <span class="stat-label">Trap Density</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value" id="totalInteractions">0</span>
+              <span class="stat-label">Interactions</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value" id="deceptiveCount">0</span>
+              <span class="stat-label">Deceptive</span>
+            </div>
+          </div>
+          <div class="flowchart-container">
+            <div class="mermaid" id="sandboxFlowchart"></div>
+          </div>
+          <div class="sandbox-alerts" id="sandboxAlerts"></div>
+        </div>
+      </div>
+
+      <!-- Dark Pattern Radar -->
+      <div class="analysis-card">
+        <div class="card-header">
+          <span class="card-icon">📡</span>
+          <h3>Dark Pattern Radar</h3>
+          <span class="unique-badge">UNIQUE</span>
+        </div>
+        <div class="card-body">
+          <div class="radar-container">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div class="radar-evidence" id="radarEvidence"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- URL Info -->
+    <div class="url-info" id="urlInfo">
+      <span class="url-label">Audited URL:</span>
+      <span class="url-value" id="auditedUrl"></span>
+    </div>
+
+  </div>
+</section>
+
+<!-- History Section -->
+<section class="history-section" id="history-section">
+  <div class="container">
+    <h2 class="section-title">
+      <span class="title-icon">📜</span>
+      Audit History
+    </h2>
+    <div class="history-table-wrapper">
+      <table class="history-table" id="historyTable">
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>Status</th>
+            <th>Risk</th>
+            <th>Composite</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          {% for scan in history %}
+          <tr>
+            <td class="url-cell">{{ scan.url|truncatechars:50 }}</td>
+            <td><span class="badge badge-{{ scan.status|lower }}">{{ scan.status }}</span></td>
+            <td><span class="badge badge-{{ scan.risk_level|lower }}">{{ scan.risk_level }}</span></td>
+            <td>
+              <div class="score-pill">
+                <div class="score-pill-fill" style="width:{{ scan.composite_score }}%"></div>
+                <span>{{ scan.composite_score }}</span>
+              </div>
+            </td>
+            <td>{{ scan.scanned_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr class="empty-row">
+            <td colspan="5">No audits yet. Submit a URL above to begin.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

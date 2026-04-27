@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}AI Safety Checker — Digital Safety Auditor{% endblock %}
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-brand">
+        <span class="brand-icon">◈</span>
+      <span class="brand-text">AI Safety Checker</span>
+      </div>
+      <div class="nav-links">
+        <a href="#scan-section" class="nav-link">Scan</a>
+        <a href="#results-section" class="nav-link">Results</a>
+        <a href="#history-section" class="nav-link">History</a>
+      </div>
+    </nav>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer">
+    <p>AI Safety Checker — Deception Sandbox & Dark Pattern Radar</p>
+      <p class="footer-sub">
+        No other safety checker shows you how the web tries to trick you.
+      </p>
+    </footer>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
